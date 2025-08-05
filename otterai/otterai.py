@@ -254,7 +254,7 @@ class OtterAI:
         
         # Generate filename
         if not filename:
-            safe_title = title.replace('/', '-').replace('\\', '-').replace(':', '-').replace('?', '').replace('*', '').replace('"', '').replace('<', '').replace('>', '').replace('|', '')
+            safe_title = (title or 'Untitled').replace('/', '-').replace('\\', '-').replace(':', '-').replace('?', '').replace('*', '').replace('"', '').replace('<', '').replace('>', '').replace('|', '')
             filename = f"{safe_title}_{speech_id}_summary_transcript.md"
         
         # Write file

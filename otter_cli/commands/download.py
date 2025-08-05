@@ -48,7 +48,7 @@ def one(speech_id, format, output, output_dir):
             speech_response = otter.get_speech(speech_id)
             if speech_response['status'] == 200:
                 speech_data = speech_response.get('data', {}).get('speech', {})
-                title = speech_data.get('title', 'Untitled').replace('/', '-').replace('\\', '-')
+                title = (speech_data.get('title') or 'Untitled').replace('/', '-').replace('\\', '-')
             else:
                 title = 'Untitled'
             
@@ -79,7 +79,7 @@ def one(speech_id, format, output, output_dir):
             speech_response = otter.get_speech(speech_id)
             if speech_response['status'] == 200:
                 speech_data = speech_response.get('data', {}).get('speech', {})
-                title = speech_data.get('title', 'Untitled').replace('/', '-').replace('\\', '-')
+                title = (speech_data.get('title') or 'Untitled').replace('/', '-').replace('\\', '-')
                 
                 # Determine filename
                 if output:
@@ -175,7 +175,7 @@ def all(folder, format, output_dir, source, limit, skip_existing):
         with tqdm(total=len(speeches), desc="Downloading") as pbar:
             for speech in speeches:
                 speech_id = speech.get('otid')
-                title = speech.get('title', 'Untitled').replace('/', '-').replace('\\', '-')
+                title = (speech.get('title') or 'Untitled').replace('/', '-').replace('\\', '-')
                 
                 if format == 'summary':
                     # Handle summary format
