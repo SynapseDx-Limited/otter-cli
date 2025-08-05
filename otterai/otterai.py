@@ -66,7 +66,7 @@ class OtterAI:
 
         return self._handle_response(response)
     
-    def get_speeches(self, folder=0, page_size=45, source="owned"):
+    def get_speeches(self, folder=0, page_size=1000, source="owned"):
         # API URL
         speeches_url = OtterAI.API_BASE_URL + 'speeches'
         if self._is_userid_invalid():

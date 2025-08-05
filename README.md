@@ -17,23 +17,73 @@ Unofficial Python API for [otter.ai](http://otter.ai)
 
 ## Installation
 
-`pip install .`
+### Using pipx (Recommended for CLI)
+```bash
+# Install pipx if you haven't already
+python3 -m pip install --user pipx
+python3 -m pipx ensurepath
 
-or in a virtual environment
- ```bash 
- python3 -m venv env
- source env/bin/activate
- pip install .
- ```
+# Install otter-cli
+pipx install .
+```
+
+### Using pip
+```bash
+pip install .
+```
+
+### Using virtual environment
+```bash 
+python3 -m venv env
+source env/bin/activate
+pip install .
+```
  
- ## Setup
- ```python
- from otterai import OtterAI
- otter = OtterAI()
- otter.login('USERNAME', 'PASSWORD')
- ```
+## CLI Usage
+
+After installation, the `otter` command will be available:
+
+### Authentication
+```bash
+# Login (credentials stored securely)
+otter auth login
+
+# Check authentication status
+otter auth status
+
+# Logout
+otter auth logout
+```
+
+### List Speeches
+```bash
+# List all speeches (fetches up to 1000 by default)
+otter list all
+
+# List with custom page size
+otter list all --page-size 500
+
+# Export to JSON
+otter list all --format json --output speeches.json
+```
+
+### Download Transcripts
+```bash
+# Download single speech
+otter download one <speech_id> --format txt
+
+# Download all speeches
+otter download all --format txt --output-dir ./transcripts
+```
+
+## Python API Setup
+```python
+from otterai import OtterAI
+otter = OtterAI()
+otter.login('USERNAME', 'PASSWORD')
+```
  
- ## APIs
+## APIs
 
 ### User
 Get user specific data

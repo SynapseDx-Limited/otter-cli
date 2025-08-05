@@ -32,7 +32,7 @@ def speeches():
 
 @speeches.command()
 @click.option('--folder', '-f', default=0, help='Folder ID to filter by')
-@click.option('--page-size', '-p', default=45, help='Number of results per page')
+@click.option('--page-size', '-p', default=1000, help='Number of results to fetch (default: 1000)')
 @click.option('--source', '-s', default='owned', help='Source filter (owned/shared)')
 @click.option('--format', '-F', type=click.Choice(['table', 'json', 'csv']), default='table', help='Output format')
 @click.option('--output', '-o', type=click.File('w'), help='Output to file')
