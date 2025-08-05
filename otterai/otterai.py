@@ -184,6 +184,87 @@ class OtterAI:
             raise OtterAIException(f"Got response status {response.status_code} when attempting to download {speech_id}")
         return self._handle_response(response, data={"filename": filename})
 
+    def create_summary_transcript(self, speech_id, filename=None):
+        """Create a combined summary and transcript file with full timestamps"""
+        from datetime import datetime
+        
+        if self._is_userid_invalid():
+            raise OtterAIException('userid is invalid')
+        
+        # Get speech data
+        speech_response = self.get_speech(speech_id)
+        if speech_response['status'] != 200:
+            raise OtterAIException(f"Failed to get speech data: {speech_response.get('data', {}).get('message', 'Unknown error')}")
+        
+        speech_data = speech_response.get('data', {}).get('speech', {})
+        
+        # Extract data
+        title = speech_data.get('title', 'Untitled')
+        summary = speech_data.get('summary', 'No summary available')
+        transcripts = speech_data.get('transcripts', [])
+        created_at = speech_data.get('created_at')
+        start_time = speech_data.get('start_time')
+        end_time = speech_data.get('end_time')
+        duration = speech_data.get('duration', 0)
+        
+        # Format timestamps
+        created_date = datetime.fromtimestamp(created_at).strftime('%Y-%m-%d %H:%M:%S') if created_at else 'Unknown'
+        start_date = datetime.fromtimestamp(start_time).strftime('%Y-%m-%d %H:%M:%S') if start_time else 'Unknown'
+        end_date = datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S') if end_time else 'Unknown'
+        duration_formatted = f"{duration // 3600:02d}:{(duration % 3600) // 60:02d}:{duration % 60:02d}"
+        
+        # Build content
+        content = []
+        content.append(f"# {title}")
+        content.append("")
+        content.append("## Meeting Information")
+        content.append(f"**Created:** {created_date}")
+        content.append(f"**Started:** {start_date}")
+        content.append(f"**Ended:** {end_date}")
+        content.append(f"**Duration:** {duration_formatted}")
+        content.append(f"**Speech ID:** {speech_id}")
+        content.append("")
+        content.append("## Summary")
+        content.append(summary)
+        content.append("")
+        content.append("## Transcript")
+        content.append("")
+        
+        # Add transcript segments
+        for transcript in transcripts:
+            transcript_text = transcript.get('transcript', '')
+            start_offset = transcript.get('start_offset', 0)
+            speaker_id = transcript.get('speaker_id')
+            label = transcript.get('label', 'Unknown')
+            
+            # Convert offset to time
+            time_seconds = start_offset / 1000  # offset is in milliseconds
+            time_formatted = f"{int(time_seconds // 60):02d}:{int(time_seconds % 60):02d}"
+            
+            # Format speaker
+            if speaker_id:
+                # Try to find speaker name from the speakers list
+                speakers = speech_data.get('speakers', [])
+                speaker_name = next((s.get('speaker_name', f'Speaker {label}') for s in speakers if s.get('id') == speaker_id), f'Speaker {label}')
+            else:
+                speaker_name = f'Speaker {label}' if label else 'Unknown Speaker'
+            
+            content.append(f"**[{time_formatted}] {speaker_name}:** {transcript_text}")
+            content.append("")
+        
+        # Generate filename
+        if not filename:
+            safe_title = title.replace('/', '-').replace('\\', '-').replace(':', '-').replace('?', '').replace('*', '').replace('"', '').replace('<', '').replace('>', '').replace('|', '')
+            filename = f"{safe_title}_{speech_id}_summary_transcript.md"
+        
+        # Write file
+        try:
+            with open(filename, 'w', encoding='utf-8') as f:
+                f.write('\n'.join(content))
+            return {'status': 200, 'data': {"filename": filename, "content_length": len('\n'.join(content))}}
+        except Exception as e:
+            raise OtterAIException(f"Failed to write file: {str(e)}")
+
     def move_to_trash_bin(self, speech_id):
         # API URL
         move_to_trash_bin_url = OtterAI.API_BASE_URL + 'move_to_trash_bin'
