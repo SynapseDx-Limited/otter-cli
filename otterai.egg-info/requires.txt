@@ -1,0 +1,6 @@
+requests
+requests_toolbelt
+click>=8.0
+keyring>=23.0
+tabulate>=0.9
+tqdm>=4.0
