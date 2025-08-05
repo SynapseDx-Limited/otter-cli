@@ -44,12 +44,24 @@ def all(folder, page_size, source, format, output):
     
     try:
         response = otter.get_speeches(folder=folder, page_size=page_size, source=source)
-        if response['status'] != 200:
-            raise click.ClickException(f"Failed to fetch speeches: {response.get('data', {}).get('message', 'Unknown error')}")
+        
+        if response is None:
+            raise click.ClickException("API returned None response")
+            
+        if response.get('status') != 200:
+            error_data = response.get('data') or {}
+            error_message = error_data.get('message', 'Unknown error') if isinstance(error_data, dict) else 'Unknown error'
+            raise click.ClickException(f"Failed to fetch speeches: {error_message}")
         
         # The API returns speeches directly in the data array
         data = response.get('data', [])
-        speeches = data if isinstance(data, list) else data.get('speeches', [])
+        
+        if data is None:
+            speeches = []
+        elif isinstance(data, list):
+            speeches = data
+        else:
+            speeches = data.get('speeches', [])
         
         # Format output
         formatted = Formatter.format_speeches(speeches, format=format)
@@ -77,7 +89,9 @@ def get(speech_id, format):
     try:
         response = otter.get_speech(speech_id)
         if response['status'] != 200:
-            raise click.ClickException(f"Failed to fetch speech: {response.get('data', {}).get('message', 'Unknown error')}")
+            error_data = response.get('data') or {}
+            error_message = error_data.get('message', 'Unknown error') if isinstance(error_data, dict) else 'Unknown error'
+            raise click.ClickException(f"Failed to fetch speech: {error_message}")
         
         speech = response.get('data', {})
         
@@ -103,7 +117,9 @@ def search(query, speech_id, size, format):
     try:
         response = otter.query_speech(query, speech_id, size=size)
         if response['status'] != 200:
-            raise click.ClickException(f"Search failed: {response.get('data', {}).get('message', 'Unknown error')}")
+            error_data = response.get('data') or {}
+            error_message = error_data.get('message', 'Unknown error') if isinstance(error_data, dict) else 'Unknown error'
+            raise click.ClickException(f"Search failed: {error_message}")
         
         results = response.get('data', {})
         

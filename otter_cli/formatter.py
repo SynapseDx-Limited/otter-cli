@@ -3,6 +3,7 @@
 import json
 import csv
 import io
+import sys
 from typing import List, Dict, Any
 from tabulate import tabulate
 from datetime import datetime
@@ -38,45 +39,51 @@ class Formatter:
         headers = ['ID', 'Title', 'Date', 'Duration', 'Speakers']
         rows = []
         
-        for speech in speeches:
-            # Parse date
-            created_at = speech.get('created_at', '')
-            if created_at:
-                try:
-                    # Convert timestamp to datetime
-                    if isinstance(created_at, (int, float)):
-                        dt = datetime.fromtimestamp(created_at)
-                    else:
-                        dt = datetime.fromisoformat(str(created_at).replace('Z', '+00:00'))
-                    date_str = dt.strftime('%Y-%m-%d %H:%M')
-                except:
-                    date_str = str(created_at)
-            else:
-                date_str = 'Unknown'
-            
-            # Format duration
-            duration = speech.get('duration', 0)
-            if duration:
-                minutes = int(duration / 60)
-                seconds = int(duration % 60)
-                duration_str = f"{minutes}:{seconds:02d}"
-            else:
-                duration_str = 'Unknown'
-            
-            # Get speakers
-            speakers = speech.get('speakers', [])
-            speaker_names = [s.get('speaker_name', 'Unknown') for s in speakers[:3]]
-            if len(speakers) > 3:
-                speaker_names.append(f"(+{len(speakers) - 3} more)")
-            speakers_str = ', '.join(speaker_names) if speaker_names else 'No speakers'
-            
-            rows.append([
-                speech.get('otid', 'Unknown'),
-                speech.get('title', 'Untitled')[:50],
-                date_str,
-                duration_str,
-                speakers_str
-            ])
+        for i, speech in enumerate(speeches):
+            try:
+                # Parse date
+                if speech is None:
+                    continue
+                created_at = speech.get('created_at', '')
+                if created_at:
+                    try:
+                        # Convert timestamp to datetime
+                        if isinstance(created_at, (int, float)):
+                            dt = datetime.fromtimestamp(created_at)
+                        else:
+                            dt = datetime.fromisoformat(str(created_at).replace('Z', '+00:00'))
+                        date_str = dt.strftime('%Y-%m-%d %H:%M')
+                    except:
+                        date_str = str(created_at)
+                else:
+                    date_str = 'Unknown'
+                
+                # Format duration
+                duration = speech.get('duration', 0)
+                if duration:
+                    minutes = int(duration / 60)
+                    seconds = int(duration % 60)
+                    duration_str = f"{minutes}:{seconds:02d}"
+                else:
+                    duration_str = 'Unknown'
+                
+                # Get speakers
+                speakers = speech.get('speakers', [])
+                speaker_names = [s.get('speaker_name', 'Unknown') for s in speakers[:3] if s is not None]
+                if len(speakers) > 3:
+                    speaker_names.append(f"(+{len(speakers) - 3} more)")
+                speakers_str = ', '.join(speaker_names) if speaker_names else 'No speakers'
+                
+                rows.append([
+                    speech.get('otid', 'Unknown'),
+                    speech.get('title', 'Untitled')[:50],
+                    date_str,
+                    duration_str,
+                    speakers_str
+                ])
+            except Exception:
+                # Skip malformed speeches and continue processing
+                continue
         
         return tabulate(rows, headers=headers, tablefmt='grid')
     
@@ -94,7 +101,8 @@ class Formatter:
         
         for speech in speeches:
             row = speech.copy()
-            row['speaker_count'] = len(speech.get('speakers', []))
+            speakers = speech.get('speakers', [])
+            row['speaker_count'] = len([s for s in speakers if s is not None])
             writer.writerow(row)
         
         return output.getvalue()
@@ -122,8 +130,9 @@ class Formatter:
         # Speakers
         speakers = speech.get('speakers', [])
         if speakers:
-            speaker_names = [s.get('speaker_name', 'Unknown') for s in speakers]
-            rows.append(['Speakers', ', '.join(speaker_names)])
+            speaker_names = [s.get('speaker_name', 'Unknown') for s in speakers if s is not None]
+            if speaker_names:
+                rows.append(['Speakers', ', '.join(speaker_names)])
         
         # Summary
         if 'summary' in speech:
