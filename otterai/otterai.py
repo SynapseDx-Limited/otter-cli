@@ -159,7 +159,7 @@ class OtterAI:
         key = xmlroot[2].text
 
         # Call finish api
-        payload = {'bucket': bucket, 'key': key, 'language': 'en', 'country': 'us', 'userid': self._userid}
+        payload = {'bucket': bucket, 'key': key, 'language': 'en', 'country': 'us', 'userid': self._userid, 'appid': 'web'}
         response = self._session.get(finish_speech_upload, params=payload)
 
         return self._handle_response(response)

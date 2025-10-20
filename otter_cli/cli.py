@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from otter_cli import __version__
-from otter_cli.commands import auth, speeches, download
+from otter_cli.commands import auth, speeches, download, upload
 
 
 @click.group()
@@ -27,6 +27,7 @@ def cli(ctx):
 cli.add_command(auth.auth)
 cli.add_command(speeches.speeches)
 cli.add_command(download.download)
+cli.add_command(upload.upload)
 
 
 def main():
